@@ -182,6 +182,7 @@
       .swatch.c-red{color:var(--red)} .swatch.c-grn{color:var(--up)}
       .swatch.c-cyan{color:var(--cyan)} .swatch.c-gold{color:var(--gold)}
       .swatch.c-org{color:var(--orange)}
+      .swatch.c-week{color:#fff} .swatch.c-week-va{color:#ff9f1c}
       .cdot{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);
         font-family:var(--mono);font-size:9.5px;font-weight:700;display:inline-grid;place-items:center;flex:none}
 
@@ -228,8 +229,12 @@
       }
       .kv{display:flex;flex-direction:column}
       .kv-row{
-        display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:baseline;
+        display:grid;grid-template-columns:116px 1fr auto;gap:10px;align-items:baseline;
         padding:7px 0;border-bottom:1px solid var(--line-soft);
+      }
+      .kv-sub{
+        font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+        color:#ff9f1c;padding:12px 0 2px;
       }
       .kv-row:last-child{border-bottom:none}
       .kv-row .tag{font-family:var(--mono);font-weight:700;font-size:12px}
@@ -237,6 +242,7 @@
       .kv-row .dist{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
       .tag.poc{color:var(--cyan)} .tag.hvn{color:var(--gold)} .tag.va{color:var(--muted)}
       .tag.fvg{color:var(--orange)}
+      .tag.week-poc{color:#fff} .tag.week-va{color:#ff9f1c}
       .tape{display:flex;flex-direction:column;font-family:var(--mono);font-size:12.5px}
       .trow{display:grid;grid-template-columns:52px 1fr auto auto;gap:9px;padding:3.5px 0;border-bottom:1px solid var(--line-soft);align-items:baseline}
       .trow:last-child{border-bottom:none}
@@ -333,6 +339,11 @@
             <span class="set-switch" aria-hidden="true"></span><span class="set-state">ON</span>
           </label>
           <label class="set-row">
+            <span class="set-text"><span class="set-name">Fixed Profile Mingguan</span><span class="set-desc">POC, VAH &amp; VAL mingguan sejak Senin 00.00 WIB di chart + Level Kunci</span></span>
+            <input class="set-input" type="checkbox" data-setting="fixedProfile" checked />
+            <span class="set-switch" aria-hidden="true"></span><span class="set-state">ON</span>
+          </label>
+          <label class="set-row">
             <span class="set-text"><span class="set-name">Kotak FVG</span><span class="set-desc">Zona FVG oranye di chart + baris FVG di Level Kunci</span></span>
             <input class="set-input" type="checkbox" data-setting="fvg" checked />
             <span class="set-switch" aria-hidden="true"></span><span class="set-state">ON</span>
@@ -398,6 +409,8 @@
             <span data-legend="walls"><i class="swatch c-grn"></i>Bid wall (beli)</span>
             <span data-legend="levels"><i class="swatch c-cyan"></i>POC</span>
             <span data-legend="levels"><i class="swatch c-gold"></i>HVN</span>
+            <span data-legend="fixedProfile"><i class="swatch c-week"></i>POC Mingguan</span>
+            <span data-legend="fixedProfile"><i class="swatch c-week-va"></i>VAH/VAL Mingguan</span>
             <span data-legend="fvg"><i class="swatch c-org"></i>FVG</span>
             <span data-legend="clusters"><i class="cdot">1</i>Klaster volume besar</span>
           </div>
@@ -427,7 +440,7 @@
           </section>
 
           <section class="panel" id="levelsPanel" aria-label="Level kunci">
-            <h2>Level Kunci <span class="when">dari 300 candle</span></h2>
+            <h2>Level Kunci <span class="when">sesi · mingguan</span></h2>
             <div class="kv" id="levels"><div class="empty">Menghitung volume profile…</div></div>
           </section>
 
@@ -473,6 +486,8 @@
         book:null,             // {asks:[[px,sz]], bids:[[px,sz]], ts}
         walls:null,            // {ask:{px,sz,ratio}, bid:{...}}
         profile:null,          // {poc, hvns:[], vah, val, fvg, fvgLo, fvgHi}
+        weeklyProfile:null,    // {poc, vah, val} fixed profile mingguan
+        weeklyFailed:false,
         trades:[],             // newest first {px,sz,side,ts}
         viewCount:110, viewOffset:0,
         hover:-1,
@@ -483,7 +498,7 @@
 
       /* ================= pengaturan fitur (on/off) ================= */
       var SETTINGS_KEY = "vxone-charts-toggles-v1";
-      var DEFAULT_SETTINGS = { walls:true, levels:true, fvg:true, clusters:true, gex:true, orderbook:true, tape:true };
+      var DEFAULT_SETTINGS = { walls:true, levels:true, fixedProfile:true, fvg:true, clusters:true, gex:true, orderbook:true, tape:true };
       var settings = (function(){
         var out = {};
         Object.keys(DEFAULT_SETTINGS).forEach(function(k){ out[k] = DEFAULT_SETTINGS[k]; });
@@ -505,7 +520,7 @@
         var wp = $("wallPanel"); if(wp) wp.hidden = !settings.walls;
         var bp = $("bookPanel"); if(bp) bp.hidden = !settings.orderbook;
         var tp = $("tapePanel"); if(tp) tp.hidden = !settings.tape;
-        var lp = $("levelsPanel"); if(lp) lp.hidden = !(settings.levels || settings.fvg);
+        var lp = $("levelsPanel"); if(lp) lp.hidden = !(settings.levels || settings.fvg || settings.fixedProfile);
         var gp = $("gexPanel");
         if(gp) gp.hidden = !settings.gex || state.pair === "XAU";
         document.querySelectorAll("[data-legend]").forEach(function(el){
@@ -520,7 +535,7 @@
             if(st) st.textContent = on ? "ON" : "OFF";
           }
         });
-        if(state.profile) renderLevels();
+        renderLevels();
         draw();
       }
 
@@ -842,6 +857,95 @@
         renderLevels();
       }
 
+      /* ================= fixed volume profile mingguan =================
+         Metode sama dengan pencatatan watch: candle 1H closed sejak Senin
+         00.00 WIB, volume tiap candle dibagi merata ke bin harga selebar
+         0,05% dari harga di rentang high-low-nya. POC = pusat bin volume
+         tertinggi; value area 70% diperluas dari POC, tepinya VAH/VAL.
+         Fetch gagal = garis mingguan tidak digambar (fail-open). */
+      function weekStartWibMs(nowMs){
+        var wib = new Date(nowMs + 7*3600000);
+        var diff = (wib.getUTCDay() + 6) % 7; // Senin = 0
+        return Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), wib.getUTCDate() - diff) - 7*3600000;
+      }
+      function computeWeeklyProfile(candles){
+        if(!candles.length) return null;
+        var ref = candles[candles.length-1].c;
+        if(!(ref > 0)) return null;
+        var width = ref * 0.0005;
+        var hi = -Infinity, lo = Infinity, i;
+        for(i=0;i<candles.length;i++){
+          if(candles[i].h > hi) hi = candles[i].h;
+          if(candles[i].l < lo) lo = candles[i].l;
+        }
+        if(!(hi > lo)) return null;
+        var anchor = Math.floor(lo / width) * width;
+        var n = Math.floor((hi - anchor) / width) + 1;
+        if(!(n > 0) || n > 5000) return null;
+        var bins = new Array(n).fill(0);
+        for(i=0;i<candles.length;i++){
+          var c = candles[i];
+          var b0 = Math.max(0, Math.min(n-1, Math.floor((c.l - anchor) / width)));
+          var b1 = Math.max(0, Math.min(n-1, Math.floor((c.h - anchor) / width)));
+          var per = c.v / (b1 - b0 + 1);
+          for(var b=b0;b<=b1;b++) bins[b] += per;
+        }
+        var poc = 0;
+        for(i=1;i<n;i++) if(bins[i] > bins[poc]) poc = i;
+        var total = bins.reduce(function(a,b){ return a+b; }, 0);
+        if(!(total > 0)) return null;
+        var target = total * 0.7, acc = bins[poc], up = poc, dn = poc;
+        while(acc < target && (up < n-1 || dn > 0)){
+          var vu = up < n-1 ? bins[up+1] : -1;
+          var vd = dn > 0 ? bins[dn-1] : -1;
+          if(vu >= vd){ up++; acc += Math.max(vu, 0); } else { dn--; acc += Math.max(vd, 0); }
+        }
+        return {
+          poc: anchor + (poc + 0.5) * width,
+          vah: anchor + (up + 1) * width,
+          val: anchor + dn * width
+        };
+      }
+      function fetchWeeklyProfile(){
+        var gen = state.gen, inst = cfg().inst;
+        var weekStart = weekStartWibMs(Date.now());
+        state.weeklyFailed = false;
+        var collected = [], seen = {};
+        function page(after, pagesLeft){
+          var path = "/api/v5/market/history-candles?instId=" + inst + "&bar=1H&limit=100" +
+            (after ? "&after=" + after : "");
+          return fetchOkx(path).then(function(j){
+            if(gen !== state.gen) return null;
+            if(!j || j.code !== "0" || !j.data) throw new Error("weekly candles");
+            var oldest = null;
+            j.data.forEach(function(a){
+              var t = +a[0];
+              if(oldest === null || t < oldest) oldest = t;
+              if(t >= weekStart && a[8] === "1" && !seen[t]){
+                seen[t] = 1;
+                collected.push({ t:t, o:+a[1], h:+a[2], l:+a[3], c:+a[4], v:+a[5] });
+              }
+            });
+            if(j.data.length && oldest > weekStart && pagesLeft > 1) return page(oldest, pagesLeft - 1);
+            return collected;
+          });
+        }
+        return page(null, 4).then(function(list){
+          if(gen !== state.gen || !list) return;
+          list.sort(function(a,b){ return a.t - b.t; });
+          state.weeklyProfile = computeWeeklyProfile(list);
+          state.weeklyFailed = !state.weeklyProfile;
+          renderLevels();
+          draw();
+        }).catch(function(){
+          if(gen !== state.gen) return;
+          state.weeklyProfile = null;
+          state.weeklyFailed = true;
+          renderLevels();
+          draw();
+        });
+      }
+
       /* ================= sidebar renders ================= */
       function renderBook(){
         var price = state.lastPrice;
@@ -892,10 +996,9 @@
         $("ladder").innerHTML = html || '<div class="empty">Order book kosong.</div>';
       }
       function renderLevels(){
-        var p = state.profile, price = state.lastPrice;
-        if(!p){ $("levels").innerHTML = '<div class="empty">Data candle belum cukup.</div>'; return; }
+        var p = state.profile, w = state.weeklyProfile, price = state.lastPrice;
         var rows = [];
-        if(settings.levels){
+        if(p && settings.levels){
           rows.push(
             { tag:"VAH", cls:"va", val:p.vah },
             { tag:"POC", cls:"poc", val:p.poc },
@@ -903,15 +1006,36 @@
           );
           p.hvns.forEach(function(h){ rows.push({ tag:"HVN", cls:"hvn", val:h }); });
         }
-        if(settings.fvg && p.fvg != null) rows.push({ tag:"FVG", cls:"fvg", val:p.fvg });
-        if(!rows.length){ $("levels").innerHTML = '<div class="empty">Semua level dimatikan di panel Fitur.</div>'; return; }
+        if(p && settings.fvg && p.fvg != null) rows.push({ tag:"FVG", cls:"fvg", val:p.fvg });
+        var weekRows = [];
+        if(w && settings.fixedProfile){
+          weekRows.push(
+            { tag:"VAH Mingguan", cls:"week-va", val:w.vah },
+            { tag:"POC Mingguan", cls:"week-poc", val:w.poc },
+            { tag:"VAL Mingguan", cls:"week-va", val:w.val }
+          );
+        }
+        if(!rows.length && !weekRows.length){
+          var anyOn = settings.levels || settings.fvg || settings.fixedProfile;
+          var msg = !anyOn ? "Semua level dimatikan di panel Fitur."
+            : (settings.fixedProfile && state.weeklyFailed && !p)
+              ? "Fixed Profile Mingguan belum tersedia dari OKX."
+              : "Menghitung volume profile…";
+          $("levels").innerHTML = '<div class="empty">' + msg + "</div>";
+          return;
+        }
         rows.sort(function(a, b){ return b.val - a.val; });
-        var html = "";
-        rows.forEach(function(r){
-          html += '<div class="kv-row"><span class="tag ' + r.cls + '">' + r.tag + '</span>' +
+        function rowHtml(r){
+          return '<div class="kv-row"><span class="tag ' + r.cls + '">' + r.tag + '</span>' +
             '<span class="val">' + fmtPx(r.val) + '</span>' +
             '<span class="dist">' + (price ? fmtDist(r.val, price) : "—") + "</span></div>";
-        });
+        }
+        var html = "";
+        rows.forEach(function(r){ html += rowHtml(r); });
+        if(weekRows.length){
+          if(rows.length) html += '<div class="kv-sub">Fixed Profile Mingguan · sejak Senin 00.00 WIB</div>';
+          weekRows.forEach(function(r){ html += rowHtml(r); });
+        }
         $("levels").innerHTML = html;
       }
       function renderTape(){
@@ -1060,12 +1184,12 @@
         }
 
         // level lines (labels on the LEFT)
-        function levelLine(px, color, label){
+        function levelLine(px, color, label, dash, width){
           if(px == null || px < lo || px > hi) return;
           var y = Y(px);
           ctx.save();
           ctx.strokeStyle = color; ctx.globalAlpha = .85;
-          ctx.setLineDash([6,5]); ctx.lineWidth = 1.2;
+          ctx.setLineDash(dash || [6,5]); ctx.lineWidth = width || 1.2;
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
           ctx.setLineDash([]);
           ctx.font = "700 10.5px " + '"IBM Plex Mono", monospace';
@@ -1118,6 +1242,14 @@
             ctx.fillText(fvgLabel, 6, yMid + 0.5);
             ctx.restore();
           }
+        }
+        // Fixed Profile Mingguan: putih/oranye, putus-putus panjang — jelas
+        // beda dari level sesi (cyan/emas/abu, putus-putus pendek)
+        if(settings.fixedProfile && state.weeklyProfile){
+          var wp = state.weeklyProfile;
+          levelLine(wp.vah, "#ff9f1c", "VAH Mingguan " + fmtPx(wp.vah), [14,6], 1.5);
+          levelLine(wp.val, "#ff9f1c", "VAL Mingguan " + fmtPx(wp.val), [14,6], 1.5);
+          levelLine(wp.poc, "#ffffff", "POC Mingguan " + fmtPx(wp.poc), [14,6], 2);
         }
 
         // candles
@@ -1340,7 +1472,8 @@
       function reloadAll(){
         state.gen++;
         state.candles = []; state.trades = []; state.book = null; state.walls = null;
-        state.profile = null; state.ticker = null; state.lastPrice = null; state.viewOffset = 0;
+        state.profile = null; state.weeklyProfile = null; state.weeklyFailed = false;
+        state.ticker = null; state.lastPrice = null; state.viewOffset = 0;
         state.hover = -1; state.wsAlive = false;
         $("stripNote").textContent = "OKX · " + cfg().inst + " · " + state.tf;
         $("priceNow").textContent = "—"; $("priceNow").className = "price-now";
@@ -1371,7 +1504,7 @@
         stopFallback();
         setConn("", "Menghubungkan…");
         loadCandles();
-        fetchTicker(); fetchBook(); fetchTrades(); fetchGex();
+        fetchTicker(); fetchBook(); fetchTrades(); fetchGex(); fetchWeeklyProfile();
         connectWs();
         // poll via REST from the start too, so data flows even if the
         // WebSocket is blocked or slow to open; ws.onopen stops the polling
@@ -1380,7 +1513,7 @@
       $("retryBtn").addEventListener("click", function(){
         setMsg("Mengambil data candle dari OKX…", false);
         loadCandles();
-        fetchTicker(); fetchBook(); fetchTrades();
+        fetchTicker(); fetchBook(); fetchTrades(); fetchWeeklyProfile();
       });
       document.querySelectorAll(".pair-btn").forEach(function(btn){
         btn.addEventListener("click", function(){
@@ -1416,6 +1549,7 @@
           saveSettings();
           applySettings();
           if(inp.dataset.setting === "gex" && inp.checked) fetchGex();
+          if(inp.dataset.setting === "fixedProfile" && inp.checked) fetchWeeklyProfile();
         });
       });
       $("allOnBtn").addEventListener("click", function(){
@@ -1423,6 +1557,7 @@
         saveSettings();
         applySettings();
         fetchGex();
+        fetchWeeklyProfile();
       });
 
       /* ================= boot ================= */
@@ -1437,6 +1572,7 @@
       applySettings();
       setInterval(fetchBook, 4000);
       setInterval(fetchGex, 60000);
+      setInterval(fetchWeeklyProfile, 5*60*1000);
       setInterval(renderLevels, 5000);
     })();
     </script>
