@@ -339,7 +339,7 @@
             <span class="set-switch" aria-hidden="true"></span><span class="set-state">ON</span>
           </label>
           <label class="set-row">
-            <span class="set-text"><span class="set-name">Fixed Profile Mingguan</span><span class="set-desc">POC, VAH &amp; VAL mingguan sejak Senin 00.00 WIB di chart + Level Kunci</span></span>
+            <span class="set-text"><span class="set-name">Fixed Profile Mingguan</span><span class="set-desc">Bar volume mingguan di kanan chart + garis POC-M / VAH-M / VAL-M sejak Senin 00.00 WIB + Level Kunci</span></span>
             <input class="set-input" type="checkbox" data-setting="fixedProfile" checked />
             <span class="set-switch" aria-hidden="true"></span><span class="set-state">ON</span>
           </label>
@@ -409,8 +409,8 @@
             <span data-legend="walls"><i class="swatch c-grn"></i>Bid wall (beli)</span>
             <span data-legend="levels"><i class="swatch c-cyan"></i>POC</span>
             <span data-legend="levels"><i class="swatch c-gold"></i>HVN</span>
-            <span data-legend="fixedProfile"><i class="swatch c-week"></i>POC Mingguan</span>
-            <span data-legend="fixedProfile"><i class="swatch c-week-va"></i>VAH/VAL Mingguan</span>
+            <span data-legend="fixedProfile"><i class="swatch c-week"></i>POC-M (mingguan)</span>
+            <span data-legend="fixedProfile"><i class="swatch c-week-va"></i>VAH-M/VAL-M (mingguan)</span>
             <span data-legend="fvg"><i class="swatch c-org"></i>FVG</span>
             <span data-legend="clusters"><i class="cdot">1</i>Klaster volume besar</span>
           </div>
@@ -862,7 +862,8 @@
          00.00 WIB, volume tiap candle dibagi merata ke bin harga selebar
          0,05% dari harga di rentang high-low-nya. POC = pusat bin volume
          tertinggi; value area 70% diperluas dari POC, tepinya VAH/VAL.
-         Fetch gagal = garis mingguan tidak digambar (fail-open). */
+         Bin-binnya disimpan untuk bar histogram di kanan chart.
+         Fetch gagal = profile mingguan tidak digambar (fail-open). */
       function weekStartWibMs(nowMs){
         var wib = new Date(nowMs + 7*3600000);
         var diff = (wib.getUTCDay() + 6) % 7; // Senin = 0
@@ -903,7 +904,15 @@
         return {
           poc: anchor + (poc + 0.5) * width,
           vah: anchor + (up + 1) * width,
-          val: anchor + dn * width
+          val: anchor + dn * width,
+          // untuk bar histogram kanan: volume per bin + posisi value area
+          bins: bins,
+          anchor: anchor,
+          width: width,
+          pocIdx: poc,
+          vaLoIdx: dn,
+          vaHiIdx: up,
+          maxBin: bins[poc]
         };
       }
       function fetchWeeklyProfile(){
@@ -1183,10 +1192,43 @@
           ctx.fillText(label, i*slot + slot/2, CH - PAD_B + 6);
         }
 
-        // level lines (labels on the LEFT)
+        // level lines (labels on the LEFT). Label boxes are nudged apart
+        // vertically when levels sit close together, so names never pile
+        // up on top of each other; the line itself stays at the true price.
+        var labelYs = [];
+        function placeLabelY(y){
+          var minY = PAD_T + 9, maxY = PAD_T + plotH - 9, GAP = 19;
+          function clamp(v){ return Math.max(minY, Math.min(maxY, v)); }
+          function conflict(v){
+            for(var j=0;j<labelYs.length;j++)
+              if(Math.abs(v - labelYs[j]) < GAP) return labelYs[j];
+            return null;
+          }
+          var ly = clamp(y), c, guard;
+          // first try nudging down, away from labels already placed
+          for(guard=0; guard<labelYs.length+2; guard++){
+            c = conflict(ly);
+            if(c === null) break;
+            ly = c + GAP;
+            if(ly > maxY){ ly = null; break; }
+          }
+          if(ly === null || conflict(ly) !== null){
+            // no room below — nudge up from the true position instead
+            ly = clamp(y);
+            for(guard=0; guard<labelYs.length+2; guard++){
+              c = conflict(ly);
+              if(c === null) break;
+              ly = c - GAP;
+              if(ly < minY){ ly = minY; break; }
+            }
+          }
+          labelYs.push(ly);
+          return ly;
+        }
         function levelLine(px, color, label, dash, width){
           if(px == null || px < lo || px > hi) return;
           var y = Y(px);
+          var ly = placeLabelY(y);
           ctx.save();
           ctx.strokeStyle = color; ctx.globalAlpha = .85;
           ctx.setLineDash(dash || [6,5]); ctx.lineWidth = width || 1.2;
@@ -1196,12 +1238,12 @@
           var tw = ctx.measureText(label).width + 12;
           ctx.fillStyle = "#000";
           ctx.globalAlpha = .82;
-          ctx.fillRect(0, y-9, tw, 18);
+          ctx.fillRect(0, ly-9, tw, 18);
           ctx.globalAlpha = 1;
           ctx.strokeStyle = color; ctx.lineWidth = 1;
-          ctx.strokeRect(0.5, y-8.5, tw-1, 17);
+          ctx.strokeRect(0.5, ly-8.5, tw-1, 17);
           ctx.fillStyle = color; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-          ctx.fillText(label, 6, y+0.5);
+          ctx.fillText(label, 6, ly+0.5);
           ctx.restore();
         }
         if(settings.walls && state.walls && state.walls.ask) levelLine(state.walls.ask.px, "#ff4d67", "ASK WALL " + fmtPx(state.walls.ask.px));
@@ -1230,26 +1272,28 @@
             ctx.strokeStyle = "#ff8a3d"; ctx.lineWidth = 1.6;
             ctx.strokeRect(0.8, yTop + 0.8, plotW - 1.6, yBot - yTop - 1.6);
             var fvgLabel = "FVG " + fmtPx(fp.fvg);
+            var fvgLy = placeLabelY(yMid);
             ctx.font = "700 10.5px " + '"IBM Plex Mono", monospace';
             var ftw = ctx.measureText(fvgLabel).width + 12;
             ctx.fillStyle = "#000";
             ctx.globalAlpha = .85;
-            ctx.fillRect(0, yMid - 9, ftw, 18);
+            ctx.fillRect(0, fvgLy - 9, ftw, 18);
             ctx.globalAlpha = 1;
             ctx.strokeStyle = "#ff8a3d"; ctx.lineWidth = 1;
-            ctx.strokeRect(0.5, yMid - 8.5, ftw - 1, 17);
+            ctx.strokeRect(0.5, fvgLy - 8.5, ftw - 1, 17);
             ctx.fillStyle = "#ff8a3d"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-            ctx.fillText(fvgLabel, 6, yMid + 0.5);
+            ctx.fillText(fvgLabel, 6, fvgLy + 0.5);
             ctx.restore();
           }
         }
         // Fixed Profile Mingguan: putih/oranye, putus-putus panjang — jelas
-        // beda dari level sesi (cyan/emas/abu, putus-putus pendek)
+        // beda dari level sesi (cyan/emas/abu, putus-putus pendek). Label di
+        // chart cukup nama pendek; harga lengkapnya ada di Level Kunci.
         if(settings.fixedProfile && state.weeklyProfile){
           var wp = state.weeklyProfile;
-          levelLine(wp.vah, "#ff9f1c", "VAH Mingguan " + fmtPx(wp.vah), [14,6], 1.5);
-          levelLine(wp.val, "#ff9f1c", "VAL Mingguan " + fmtPx(wp.val), [14,6], 1.5);
-          levelLine(wp.poc, "#ffffff", "POC Mingguan " + fmtPx(wp.poc), [14,6], 2);
+          levelLine(wp.vah, "#ff9f1c", "VAH-M", [14,6], 1.5);
+          levelLine(wp.val, "#ff9f1c", "VAL-M", [14,6], 1.5);
+          levelLine(wp.poc, "#ffffff", "POC-M", [14,6], 2);
         }
 
         // candles
@@ -1267,6 +1311,40 @@
             ctx.fillRect(x-bodyW/2, top, bodyW, hgt);
             ctx.strokeStyle = "#b26bff";
             ctx.strokeRect(x-bodyW/2, top, bodyW, hgt);
+          }
+        }
+
+        // Fixed Profile Mingguan: bar histogram volume per bin harga,
+        // nempel di tepi kanan area chart dan memanjang ke kiri. Panjang
+        // bar sebanding volume bin (maks ~18% lebar chart), value area
+        // biru-cyan, di luar value area abu, bin POC emas paling menonjol.
+        // Semi-transparan di atas candle supaya candle tetap terbaca, dan
+        // mengikuti skala harga yang sama jadi ikut zoom/pan.
+        if(settings.fixedProfile && state.weeklyProfile && state.weeklyProfile.bins){
+          var wpr = state.weeklyProfile;
+          if(wpr.maxBin > 0 && wpr.width > 0){
+            var maxBarLen = plotW * 0.18;
+            ctx.save();
+            for(var bi=0; bi<wpr.bins.length; bi++){
+              var binVol = wpr.bins[bi];
+              if(!(binVol > 0)) continue;
+              var binLo = wpr.anchor + bi * wpr.width;
+              var binHi = binLo + wpr.width;
+              if(binHi < lo || binLo > hi) continue;
+              var barTop = Math.max(PAD_T, Y(binHi));
+              var barBot = Math.min(PAD_T + plotH, Y(binLo));
+              var binH = barBot - barTop;
+              if(binH <= 0) continue;
+              var barH = Math.max(1, binH * 0.82);
+              var barLen = Math.max(2, binVol / wpr.maxBin * maxBarLen);
+              ctx.fillStyle = bi === wpr.pocIdx
+                ? "rgba(245,197,66,.92)"
+                : (bi >= wpr.vaLoIdx && bi <= wpr.vaHiIdx)
+                  ? "rgba(0,190,230,.40)"
+                  : "rgba(139,150,165,.34)";
+              ctx.fillRect(plotW - barLen, barTop + (binH - barH) / 2, barLen, barH);
+            }
+            ctx.restore();
           }
         }
 
