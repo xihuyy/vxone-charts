@@ -21,9 +21,9 @@
         --text:#e8e8ec;
         --muted:#8a8a92;
         --muted-2:#6a6a72;
-        --up:#4fe38a;
-        --up-neon:#4fe38a;
-        --down:#b79cff;
+        --up:#5fb98a;
+        --up-neon:#5fb98a;
+        --down:#9a86c8;
         --down-deep:#8a6fd6;
         --red:#d97a8c;
         --red-dim:rgba(183,156,255,.16);
@@ -1311,7 +1311,7 @@
           ctx.restore();
         }
         if(settings.walls && state.walls && state.walls.ask) levelLine(state.walls.ask.px, "#d97a8c", "ASK WALL " + fmtPx(state.walls.ask.px));
-        if(settings.walls && state.walls && state.walls.bid) levelLine(state.walls.bid.px, "#4fe38a", "BID WALL " + fmtPx(state.walls.bid.px));
+        if(settings.walls && state.walls && state.walls.bid) levelLine(state.walls.bid.px, "#5fb98a", "BID WALL " + fmtPx(state.walls.bid.px));
         if(state.profile){
           if(settings.levels){
             levelLine(state.profile.vah, "#8a8a92", "VAH " + fmtPx(state.profile.vah));
@@ -1365,7 +1365,7 @@
         for(i=0;i<list.length;i++){
           var c = list[i], x = i*slot + slot/2;
           var up = c.c >= c.o;
-          var col = up ? "#4fe38a" : "#b79cff";
+          var col = up ? "#5fb98a" : "#9a86c8";
           ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.2;
           ctx.beginPath(); ctx.moveTo(x, Y(c.h)); ctx.lineTo(x, Y(c.l)); ctx.stroke();
           var yO = Y(c.o), yC = Y(c.c);
@@ -1374,7 +1374,7 @@
           else{
             ctx.fillStyle = "#8a6fd6";
             ctx.fillRect(x-bodyW/2, top, bodyW, hgt);
-            ctx.strokeStyle = "#b79cff";
+            ctx.strokeStyle = "#9a86c8";
             ctx.strokeRect(x-bodyW/2, top, bodyW, hgt);
           }
         }
