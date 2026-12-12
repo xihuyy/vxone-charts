@@ -12,26 +12,26 @@
     <style>
       :root{
         color-scheme: dark;
-        --bg:#05070a;
-        --bg-2:#090c10;
-        --panel:#0b0f14;
-        --panel-2:#0e1319;
-        --line:#1d242e;
-        --line-soft:#141a21;
-        --text:#e9edf2;
-        --muted:#8b96a5;
-        --muted-2:#5d6875;
-        --up:#00e68c;
-        --up-neon:#00ff9d;
-        --down:#b26bff;
-        --down-deep:#8b3fd9;
-        --red:#ff4d67;
-        --red-dim:rgba(255,77,103,.13);
-        --green-dim:rgba(0,230,140,.12);
-        --cyan:#00e5ff;
-        --gold:#f5c542;
-        --orange:#ff8a3d;
-        --chip:#131a22;
+        --bg:#0d0d0f;
+        --bg-2:#121212;
+        --panel:#121212;
+        --panel-2:#16161a;
+        --line:#232327;
+        --line-soft:#1b1b1f;
+        --text:#e8e8ec;
+        --muted:#8a8a92;
+        --muted-2:#6a6a72;
+        --up:#4fe38a;
+        --up-neon:#4fe38a;
+        --down:#b79cff;
+        --down-deep:#8a6fd6;
+        --red:#d97a8c;
+        --red-dim:rgba(183,156,255,.16);
+        --green-dim:rgba(79,227,138,.13);
+        --cyan:#6ea0b4;
+        --gold:#c9a86a;
+        --orange:#c98a5a;
+        --chip:transparent;
         --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
         --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
       }
@@ -50,35 +50,38 @@
       /* ---------- top bar ---------- */
       .topbar{
         display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-        padding:10px 16px;background:var(--bg-2);border-bottom:1px solid var(--line);
+        padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--line);
       }
-      .pairs{display:flex;gap:6px}
+      .brand{font-size:19px;font-weight:700;letter-spacing:.14em;color:#f2f2f4;white-space:nowrap}
+      .brand span{color:var(--gold);font-weight:400}
+      .pairs{display:flex;gap:22px}
       .pair-btn{
-        border:1px solid var(--line);background:var(--chip);color:var(--muted);
-        font-family:var(--mono);font-weight:700;font-size:14px;letter-spacing:.04em;
-        padding:8px 18px;border-radius:6px;min-height:40px;
+        border:none;border-bottom:1px solid transparent;background:transparent;color:var(--muted);
+        font-family:var(--sans);font-weight:600;font-size:12.5px;letter-spacing:.22em;
+        padding:8px 2px 5px;border-radius:0;min-height:40px;
       }
-      .pair-btn[aria-pressed="true"]{background:var(--text);color:#0a0d11;border-color:var(--text)}
-      .tfs{display:flex;gap:4px}
+      .pair-btn:hover{color:var(--text)}
+      .pair-btn[aria-pressed="true"]{color:#f2f2f4;border-bottom-color:var(--gold)}
+      .tfs{display:flex;gap:18px}
       .tf-btn{
-        border:1px solid transparent;background:transparent;color:var(--muted);
-        font-family:var(--mono);font-weight:600;font-size:13px;
-        padding:7px 12px;border-radius:6px;min-height:36px;
+        border:none;border-bottom:1px solid transparent;background:transparent;color:var(--muted);
+        font-family:var(--sans);font-weight:600;font-size:12.5px;letter-spacing:.18em;
+        padding:7px 2px 5px;border-radius:0;min-height:36px;
       }
       .tf-btn:hover{color:var(--text)}
-      .tf-btn[aria-pressed="true"]{background:var(--panel-2);color:var(--text);border-color:var(--line)}
+      .tf-btn[aria-pressed="true"]{color:#f2f2f4;border-bottom-color:var(--gold)}
       .top-spacer{flex:1}
       .conn{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--muted)}
       .dot{width:9px;height:9px;border-radius:50%;background:var(--muted-2);flex:none}
-      .dot.live{background:var(--up-neon);box-shadow:0 0 8px rgba(0,255,157,.7)}
-      .dot.poll{background:var(--gold);box-shadow:0 0 8px rgba(245,197,66,.6)}
+      .dot.live{background:var(--up-neon)}
+      .dot.poll{background:var(--gold)}
       .fs-btn{
-        border:1px solid var(--line);background:var(--chip);color:var(--text);
-        font-weight:700;font-size:13px;padding:8px 14px;border-radius:6px;min-height:40px;
+        border:1px solid var(--line);background:transparent;color:var(--muted);
+        font-weight:600;font-size:12px;letter-spacing:.1em;padding:8px 14px;border-radius:2px;min-height:40px;
         display:inline-flex;align-items:center;gap:8px;
       }
       .fs-btn svg{width:15px;height:15px;flex:none}
-      .fs-btn[aria-expanded="true"]{background:var(--text);color:#0a0d11;border-color:var(--text)}
+      .fs-btn[aria-expanded="true"]{color:var(--gold);border-color:var(--gold)}
 
       /* ---------- panel pengaturan fitur ---------- */
       .settings-panel{
@@ -90,62 +93,62 @@
         display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;
       }
       .settings-head h2{
-        margin:0;font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--text);
+        margin:0;font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
       }
       .settings-head p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
       .settings-head .spacer{flex:1}
       .all-on-btn{
-        border:1px solid var(--line);background:var(--chip);color:var(--text);
-        font-weight:700;font-size:12.5px;padding:7px 13px;border-radius:6px;min-height:36px;
+        border:1px solid var(--line);background:transparent;color:var(--muted);
+        font-weight:600;font-size:12px;letter-spacing:.08em;padding:7px 13px;border-radius:2px;min-height:36px;
       }
       .settings-grid{
         display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:8px;
       }
       .set-row{
         display:flex;align-items:center;gap:12px;
-        border:1px solid var(--line);border-radius:8px;background:var(--panel-2);
+        border:1px solid var(--line-soft);border-radius:2px;background:transparent;
         padding:10px 12px;cursor:pointer;min-height:56px;
       }
-      .set-row:hover{border-color:#2a3442}
+      .set-row:hover{border-color:var(--line)}
       .set-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-      .set-name{font-weight:700;font-size:13.5px;color:var(--text)}
+      .set-name{font-weight:600;font-size:13px;letter-spacing:.04em;color:var(--text)}
       .set-desc{font-size:12px;color:var(--muted);line-height:1.35}
       .set-input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
       .set-switch{
-        flex:none;width:46px;height:26px;border-radius:999px;background:#232c38;
+        flex:none;width:46px;height:26px;border-radius:999px;background:#232327;
         border:1px solid var(--line);position:relative;transition:background .15s ease;
       }
       .set-switch::after{
         content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
-        background:#8b96a5;transition:transform .15s ease,background .15s ease;
+        background:#6a6a72;transition:transform .15s ease,background .15s ease;
       }
-      .set-input:checked + .set-switch{background:rgba(0,230,140,.28);border-color:var(--up)}
-      .set-input:checked + .set-switch::after{transform:translateX(20px);background:var(--up-neon)}
-      .set-input:focus-visible + .set-switch{outline:2px solid var(--cyan);outline-offset:2px}
+      .set-input:checked + .set-switch{background:rgba(201,168,106,.22);border-color:var(--gold)}
+      .set-input:checked + .set-switch::after{transform:translateX(20px);background:var(--gold)}
+      .set-input:focus-visible + .set-switch{outline:1px solid var(--gold);outline-offset:2px}
       .set-state{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted-2);flex:none;width:26px;text-align:right}
-      .set-input:checked ~ .set-state{color:var(--up)}
+      .set-input:checked ~ .set-state{color:var(--gold)}
 
       /* ---------- price strip ---------- */
       .strip{
         display:flex;align-items:center;gap:26px;flex-wrap:wrap;
-        padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);
+        padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--line-soft);
       }
       .price-block{display:flex;align-items:baseline;gap:12px}
-      .price-now{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.01em;line-height:1}
+      .price-now{font-family:var(--mono);font-weight:600;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.01em;line-height:1;color:#f2f2f4;font-variant-numeric:tabular-nums}
       .price-now.tick-up{color:var(--up-neon)}
       .price-now.tick-dn{color:var(--down)}
       .chg{font-family:var(--mono);font-weight:600;font-size:15px}
       .chg.pos{color:var(--up)} .chg.neg{color:var(--down)}
       .stat{display:flex;flex-direction:column;gap:1px}
-      .stat .k{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2)}
-      .stat .v{font-family:var(--mono);font-weight:600;font-size:14.5px}
+      .stat .k{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2)}
+      .stat .v{font-family:var(--mono);font-weight:500;font-size:14.5px;font-variant-numeric:tabular-nums}
       .stat .v.cd{color:var(--gold)}
       .strip-note{margin-left:auto;font-size:12px;color:var(--muted-2);font-family:var(--mono)}
 
       /* ---------- main layout ---------- */
       .main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 348px;grid-template-rows:minmax(0,1fr);min-height:0}
       .chart-wrap{
-        position:relative;background:#000;min-height:0;display:flex;flex-direction:column;
+        position:relative;background:var(--bg);min-height:0;display:flex;flex-direction:column;
       }
       .chart-head{
         display:flex;align-items:center;gap:14px;flex-wrap:wrap;
@@ -157,8 +160,8 @@
       .ohlc .u{color:var(--up)} .ohlc .d{color:var(--down)}
       .chart-tools{margin-left:auto;display:flex;gap:6px}
       .tool-btn{
-        border:1px solid var(--line);background:var(--chip);color:var(--muted);
-        font-family:var(--mono);font-size:12px;font-weight:600;padding:6px 11px;border-radius:5px;min-height:36px;
+        border:1px solid var(--line-soft);background:transparent;color:var(--muted);
+        font-family:var(--mono);font-size:12px;font-weight:500;padding:6px 11px;border-radius:2px;min-height:36px;
       }
       .tool-btn:hover{color:var(--text)}
       .canvas-box{position:relative;flex:1;min-height:0;touch-action:none}
@@ -166,25 +169,26 @@
       canvas#chart:active{cursor:grabbing}
       .chart-msg{
         position:absolute;inset:0;display:none;place-items:center;text-align:center;
-        color:var(--muted);font-family:var(--mono);font-size:13.5px;padding:20px;background:rgba(0,0,0,.55);
+        color:var(--muted);font-family:var(--mono);font-size:13.5px;padding:20px;background:rgba(13,13,15,.6);
       }
       .chart-msg.show{display:grid}
       #chartMsgText{white-space:pre-line;line-height:1.6}
       .retry-btn{margin-top:12px;color:var(--text);padding:8px 18px}
       .legend{
-        display:flex;gap:16px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line-soft);
-        font-size:12px;color:var(--muted);
+        display:flex;gap:18px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid var(--line-soft);
+        font-size:11px;letter-spacing:.08em;color:var(--muted-2);
       }
       .legend span{display:inline-flex;align-items:center;gap:7px}
-      .swatch{width:18px;height:0;border-top:2px dashed currentColor;flex:none}
+      .swatch{width:18px;height:0;border-top:1px dashed currentColor;flex:none}
       .swatch.solid{border-top-style:solid}
       .swatch.c-up{color:var(--up-neon)} .swatch.c-dn{color:var(--down)}
       .swatch.c-red{color:var(--red)} .swatch.c-grn{color:var(--up)}
       .swatch.c-cyan{color:var(--cyan)} .swatch.c-gold{color:var(--gold)}
       .swatch.c-org{color:var(--orange)}
-      .swatch.c-week{color:#fff} .swatch.c-week-va{color:#ff9f1c}
-      .cdot{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);
-        font-family:var(--mono);font-size:9.5px;font-weight:700;display:inline-grid;place-items:center;flex:none}
+      .swatch.c-week{color:var(--gold)} .swatch.c-week-va{color:var(--cyan)}
+      .swatch.c-sess{color:#7a8caa;border-top-style:solid;border-top-width:5px;opacity:.55}
+      .cdot{width:15px;height:15px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);
+        font-family:var(--mono);font-size:9.5px;font-weight:600;display:inline-grid;place-items:center;flex:none}
 
       /* ---------- sidebar ---------- */
       .side{
@@ -193,24 +197,24 @@
       }
       .panel{padding:14px 16px;border-bottom:1px solid var(--line-soft)}
       .panel h2{
-        margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.11em;
+        margin:0 0 12px;font-size:11px;font-weight:600;letter-spacing:.3em;
         text-transform:uppercase;color:var(--muted);
         display:flex;align-items:baseline;justify-content:space-between;gap:8px;
       }
       .panel h2 .when{font-family:var(--mono);font-weight:500;letter-spacing:0;text-transform:none;font-size:11px;color:var(--muted-2)}
       .wall{
-        border:1px solid var(--line);border-radius:8px;padding:11px 13px;background:var(--panel);
+        border:none;border-bottom:1px solid var(--line-soft);border-radius:0;padding:4px 0 12px;background:transparent;
       }
-      .wall + .wall{margin-top:9px}
+      .wall + .wall{margin-top:12px}
       .wall .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-      .wall .name{font-weight:800;font-size:13px;letter-spacing:.02em}
+      .wall .name{font-weight:600;font-size:11px;letter-spacing:.22em}
       .wall.ask .name{color:var(--red)} .wall.bid .name{color:var(--up)}
       .wall .ratio{font-family:var(--mono);font-weight:700;font-size:13px}
       .wall.ask .ratio{color:var(--red)} .wall.bid .ratio{color:var(--up)}
-      .wall .px{font-family:var(--mono);font-weight:700;font-size:21px;margin-top:2px}
+      .wall .px{font-family:var(--mono);font-weight:600;font-size:21px;margin-top:2px;color:#f2f2f4;font-variant-numeric:tabular-nums}
       .wall .meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:14px;flex-wrap:wrap}
-      .wall-bar{height:5px;border-radius:3px;background:var(--line-soft);margin-top:9px;overflow:hidden}
-      .wall-bar i{display:block;height:100%;border-radius:3px}
+      .wall-bar{height:3px;border-radius:0;background:var(--line-soft);margin-top:9px;overflow:hidden}
+      .wall-bar i{display:block;height:100%;border-radius:0}
       .wall.ask .wall-bar i{background:var(--red)} .wall.bid .wall-bar i{background:var(--up)}
       .wall-explain{font-size:12.5px;color:var(--muted);margin:10px 0 0}
       .ladder{font-family:var(--mono);font-size:12.5px}
@@ -218,8 +222,8 @@
       .lrow .lp{font-weight:600}
       .lrow .ls{text-align:right;color:var(--muted)}
       .lrow .lb{height:13px;border-radius:2px;justify-self:stretch}
-      .lrow.ask .lp{color:#ff8296}.lrow.ask .lb{background:var(--red-dim)}
-      .lrow.bid .lp{color:#4be3a4}.lrow.bid .lb{background:var(--green-dim)}
+      .lrow.ask .lp{color:#c8a8d8}.lrow.ask .lb{background:var(--red-dim)}
+      .lrow.bid .lp{color:#7fd6a0}.lrow.bid .lb{background:var(--green-dim)}
       .lrow.is-wall{outline:1px solid currentColor;outline-offset:-1px}
       .lrow.ask.is-wall{color:var(--red)} .lrow.bid.is-wall{color:var(--up)}
       .lrow .tag{font-size:9.5px;font-weight:700;letter-spacing:.06em}
@@ -233,35 +237,38 @@
         padding:7px 0;border-bottom:1px solid var(--line-soft);
       }
       .kv-sub{
-        font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
-        color:#ff9f1c;padding:12px 0 2px;
+        font-size:10.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+        color:var(--muted-2);padding:14px 0 2px;
       }
       .kv-row:last-child{border-bottom:none}
-      .kv-row .tag{font-family:var(--mono);font-weight:700;font-size:12px}
-      .kv-row .val{font-family:var(--mono);font-weight:600;font-size:15px}
+      .kv-row .tag{font-family:var(--sans);font-weight:600;font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
+      .kv-row .val{font-family:var(--mono);font-weight:500;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
       .kv-row .dist{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
-      .tag.poc{color:var(--cyan)} .tag.hvn{color:var(--gold)} .tag.va{color:var(--muted)}
+      .tag.poc{color:var(--cyan)} .tag.hvn{color:#a98f5f} .tag.va{color:var(--muted)}
       .tag.fvg{color:var(--orange)}
-      .tag.week-poc{color:#fff} .tag.week-va{color:#ff9f1c}
+      .tag.week-poc{color:var(--gold)} .tag.week-va{color:var(--cyan)}
       .tape{display:flex;flex-direction:column;font-family:var(--mono);font-size:12.5px}
       .trow{display:grid;grid-template-columns:52px 1fr auto auto;gap:9px;padding:3.5px 0;border-bottom:1px solid var(--line-soft);align-items:baseline}
       .trow:last-child{border-bottom:none}
       .trow .side{font-weight:700;font-size:11px}
       .trow.buy .side,.trow.buy .tp{color:var(--up)}
-      .trow.sell .side,.trow.sell .tp{color:#ff8296}
+      .trow.sell .side,.trow.sell .tp{color:var(--down)}
       .trow .tsz{color:var(--muted);text-align:right}
       .trow .tt{color:var(--muted-2);text-align:right;font-size:11.5px}
       .trow .big{
-        font-size:9.5px;font-weight:700;letter-spacing:.05em;color:#0a0d11;background:var(--gold);
+        font-size:9.5px;font-weight:700;letter-spacing:.05em;color:#121212;background:var(--gold);
         border-radius:3px;padding:1px 5px;
       }
       .trow .nobig{width:38px}
       .empty{font-family:var(--mono);font-size:12.5px;color:var(--muted-2);padding:6px 0}
       .foot{
-        padding:11px 16px;font-size:12px;color:var(--muted-2);line-height:1.55;
-        border-top:1px solid var(--line);background:var(--bg-2);
+        padding:14px 20px;font-size:12px;color:var(--muted-2);line-height:1.6;
+        border-top:1px solid var(--line);background:var(--bg);
       }
-      .foot b{color:var(--muted);font-weight:700}
+      .foot b{color:var(--muted);font-weight:600}
+      .foot-honesty{
+        font-size:11px;letter-spacing:.18em;color:var(--muted);margin-bottom:6px;
+      }
 
       /* ---------- mode layar penuh (in-page) ----------
          Kelas .fs di body: app dikunci selebar/setinggi layar, sidebar dan
@@ -276,7 +283,7 @@
       .fs-btn .ic-exit{display:none}
       body.fs .fs-btn .ic-exit{display:block}
       body.fs .fs-btn .ic-enter{display:none}
-      .fs-btn[aria-pressed="true"]{background:var(--text);color:#0a0d11;border-color:var(--text)}
+      .fs-btn[aria-pressed="true"]{color:var(--gold);border-color:var(--gold)}
 
       @media (max-width:960px){
         .app{height:auto;min-height:100dvh}
@@ -294,6 +301,7 @@
   <body>
     <div class="app">
       <header class="topbar">
+        <div class="brand">VX <span>One</span></div>
         <nav class="pairs" aria-label="Pilih pair">
           <button class="pair-btn" data-pair="XAU" aria-pressed="true">XAU</button>
           <button class="pair-btn" data-pair="BTC" aria-pressed="false">BTC</button>
@@ -364,6 +372,11 @@
             <span class="set-switch" aria-hidden="true"></span><span class="set-state">ON</span>
           </label>
           <label class="set-row">
+            <span class="set-text"><span class="set-name">Sesi</span><span class="set-desc">Band sesi Asia 00–08 · London 14–19 · New York 19–00 WIB di belakang candle</span></span>
+            <input class="set-input" type="checkbox" data-setting="sessions" checked />
+            <span class="set-switch" aria-hidden="true"></span><span class="set-state">ON</span>
+          </label>
+          <label class="set-row">
             <span class="set-text"><span class="set-name">Tape Transaksi</span><span class="set-desc">Panel Transaksi Terakhir (tape trade live)</span></span>
             <input class="set-input" type="checkbox" data-setting="tape" checked />
             <span class="set-switch" aria-hidden="true"></span><span class="set-state">ON</span>
@@ -413,6 +426,7 @@
             <span data-legend="fixedProfile"><i class="swatch c-week-va"></i>VAH-M/VAL-M (mingguan)</span>
             <span data-legend="fvg"><i class="swatch c-org"></i>FVG</span>
             <span data-legend="clusters"><i class="cdot">1</i>Klaster volume besar</span>
+            <span data-legend="sessions"><i class="swatch c-sess"></i>Sesi Asia · London · New York (WIB)</span>
           </div>
         </section>
 
@@ -457,6 +471,7 @@
       </div>
 
       <footer class="foot">
+        <div class="foot-honesty">DATA OKX · BUKAN COMEX &nbsp;&nbsp;·&nbsp;&nbsp; SESI WIB — ASIA 00–08 · LONDON 14–19 · NEW YORK 19–00</div>
         <b>Sumber data:</b> harga, candle, order book, dan transaksi dari OKX (feed publik); dinding opsi dari open interest Deribit. Harga OKX bisa beda beberapa dolar dari Exness — halaman ini buat mantau, eksekusi tetap manual di Exness. Data diperbarui selama halaman terbuka.
       </footer>
     </div>
@@ -498,7 +513,7 @@
 
       /* ================= pengaturan fitur (on/off) ================= */
       var SETTINGS_KEY = "vxone-charts-toggles-v1";
-      var DEFAULT_SETTINGS = { walls:true, levels:true, fixedProfile:true, fvg:true, clusters:true, gex:true, orderbook:true, tape:true };
+      var DEFAULT_SETTINGS = { walls:true, levels:true, fixedProfile:true, fvg:true, clusters:true, gex:true, orderbook:true, tape:true, sessions:true };
       var settings = (function(){
         var out = {};
         Object.keys(DEFAULT_SETTINGS).forEach(function(k){ out[k] = DEFAULT_SETTINGS[k]; });
@@ -1142,7 +1157,7 @@
         if(!CW || !CH) return;
         ctx.setTransform(DPR,0,0,DPR,0,0);
         ctx.clearRect(0,0,CW,CH);
-        ctx.fillStyle = "#000";
+        ctx.fillStyle = "#0d0d0f";
         ctx.fillRect(0,0,CW,CH);
         var cs = state.candles;
         if(cs.length < 2){
@@ -1176,6 +1191,55 @@
         var slot = plotW / list.length;
         var bodyW = Math.max(1, Math.min(14, slot*0.62));
 
+        // Band sesi (WIB) di belakang candle — konteks visual saja, bukan
+        // filter sinyal: Asia 00-08 slate, London 14-19 emas kalem,
+        // New York 19-00 ungu kalem. Band nempel ke sumbu waktu jadi ikut
+        // zoom/pan; label hanya tampil kalau segmen cukup lebar.
+        if(settings.sessions){
+          var SESSIONS = [
+            { name:"A S I A",       hours:"00.00–08.00", from:0,  to:8,  rgb:"120,140,170" },
+            { name:"L O N D O N",   hours:"14.00–19.00", from:14, to:19, rgb:"201,168,106" },
+            { name:"N E W  Y O R K",hours:"19.00–00.00", from:19, to:24, rgb:"150,130,190" }
+          ];
+          var tfMs = TF_MS[state.tf] || 900000;
+          var bands = [];
+          for(i=0;i<list.length;i++){
+            var wibH = new Date(list[i].t + 7*3600000).getUTCHours();
+            var sess = null;
+            for(var si=0; si<SESSIONS.length; si++){
+              if(wibH >= SESSIONS[si].from && wibH < SESSIONS[si].to){ sess = SESSIONS[si]; break; }
+            }
+            if(!sess) continue;
+            var lastBand = bands[bands.length-1];
+            if(lastBand && lastBand.sess === sess && lastBand.end === i-1 &&
+               list[i].t - list[i-1].t <= tfMs*1.5){
+              lastBand.end = i;
+            } else {
+              bands.push({ sess:sess, start:i, end:i });
+            }
+          }
+          ctx.save();
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          bands.forEach(function(bd){
+            var x0 = bd.start*slot, x1 = Math.min(plotW, (bd.end+1)*slot);
+            if(x1 <= 0 || x0 >= plotW) return;
+            ctx.fillStyle = "rgba(" + bd.sess.rgb + ",.05)";
+            ctx.fillRect(x0, PAD_T, x1-x0, plotH);
+            ctx.strokeStyle = "rgba(" + bd.sess.rgb + ",.25)";
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(x0+0.5, PAD_T); ctx.lineTo(x0+0.5, PAD_T+plotH); ctx.stroke();
+            if(x1-x0 > 64){
+              ctx.font = "600 10px " + '"Manrope", sans-serif';
+              ctx.fillStyle = "rgba(" + bd.sess.rgb + ",.85)";
+              ctx.fillText(bd.sess.name, x0+10, PAD_T+8);
+              ctx.font = "10px " + '"IBM Plex Mono", monospace';
+              ctx.fillStyle = "rgba(150,150,158,.8)";
+              ctx.fillText(bd.sess.hours, x0+10, PAD_T+22);
+            }
+          });
+          ctx.restore();
+        }
+
         // time axis ticks (sparse)
         ctx.font = "10.5px " + '"IBM Plex Mono", monospace';
         ctx.textBaseline = "top";
@@ -1187,7 +1251,7 @@
           var label = state.tf === "5m" || state.tf === "15m"
             ? p2(d.getHours())+":"+p2(d.getMinutes())
             : p2(d.getDate())+"/"+p2(d.getMonth()+1) + " " + p2(d.getHours())+":00";
-          ctx.fillStyle = "#5d6875";
+          ctx.fillStyle = "#6a6a72";
           ctx.textAlign = "center";
           ctx.fillText(label, i*slot + slot/2, CH - PAD_B + 6);
         }
@@ -1236,8 +1300,8 @@
           ctx.setLineDash([]);
           ctx.font = "700 10.5px " + '"IBM Plex Mono", monospace';
           var tw = ctx.measureText(label).width + 12;
-          ctx.fillStyle = "#000";
-          ctx.globalAlpha = .82;
+          ctx.fillStyle = "#0d0d0f";
+          ctx.globalAlpha = .85;
           ctx.fillRect(0, ly-9, tw, 18);
           ctx.globalAlpha = 1;
           ctx.strokeStyle = color; ctx.lineWidth = 1;
@@ -1246,14 +1310,14 @@
           ctx.fillText(label, 6, ly+0.5);
           ctx.restore();
         }
-        if(settings.walls && state.walls && state.walls.ask) levelLine(state.walls.ask.px, "#ff4d67", "ASK WALL " + fmtPx(state.walls.ask.px));
-        if(settings.walls && state.walls && state.walls.bid) levelLine(state.walls.bid.px, "#00e68c", "BID WALL " + fmtPx(state.walls.bid.px));
+        if(settings.walls && state.walls && state.walls.ask) levelLine(state.walls.ask.px, "#d97a8c", "ASK WALL " + fmtPx(state.walls.ask.px));
+        if(settings.walls && state.walls && state.walls.bid) levelLine(state.walls.bid.px, "#4fe38a", "BID WALL " + fmtPx(state.walls.bid.px));
         if(state.profile){
           if(settings.levels){
-            levelLine(state.profile.vah, "#8b96a5", "VAH " + fmtPx(state.profile.vah));
-            state.profile.hvns.forEach(function(h){ levelLine(h, "#f5c542", "HVN " + fmtPx(h)); });
-            levelLine(state.profile.poc, "#00e5ff", "POC " + fmtPx(state.profile.poc));
-            levelLine(state.profile.val, "#8b96a5", "VAL " + fmtPx(state.profile.val));
+            levelLine(state.profile.vah, "#8a8a92", "VAH " + fmtPx(state.profile.vah));
+            state.profile.hvns.forEach(function(h){ levelLine(h, "#a98f5f", "HVN " + fmtPx(h)); });
+            levelLine(state.profile.poc, "#6ea0b4", "POC " + fmtPx(state.profile.poc));
+            levelLine(state.profile.val, "#8a8a92", "VAL " + fmtPx(state.profile.val));
           }
           // FVG: kotak zona oranye selebar chart (seperti di video Fabio) —
           // isi oranye transparan + garis tepi, label "FVG" + harga di kiri
@@ -1267,49 +1331,50 @@
               yTop = yMid - 10; yBot = yMid + 10;
             }
             ctx.save();
-            ctx.fillStyle = "rgba(255,138,61,.18)";
+            ctx.fillStyle = "rgba(201,138,90,.14)";
             ctx.fillRect(0, yTop, plotW, yBot - yTop);
-            ctx.strokeStyle = "#ff8a3d"; ctx.lineWidth = 1.6;
+            ctx.strokeStyle = "#c98a5a"; ctx.lineWidth = 1.4;
             ctx.strokeRect(0.8, yTop + 0.8, plotW - 1.6, yBot - yTop - 1.6);
             var fvgLabel = "FVG " + fmtPx(fp.fvg);
             var fvgLy = placeLabelY(yMid);
             ctx.font = "700 10.5px " + '"IBM Plex Mono", monospace';
             var ftw = ctx.measureText(fvgLabel).width + 12;
-            ctx.fillStyle = "#000";
+            ctx.fillStyle = "#0d0d0f";
             ctx.globalAlpha = .85;
             ctx.fillRect(0, fvgLy - 9, ftw, 18);
             ctx.globalAlpha = 1;
-            ctx.strokeStyle = "#ff8a3d"; ctx.lineWidth = 1;
+            ctx.strokeStyle = "#c98a5a"; ctx.lineWidth = 1;
             ctx.strokeRect(0.5, fvgLy - 8.5, ftw - 1, 17);
-            ctx.fillStyle = "#ff8a3d"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+            ctx.fillStyle = "#c98a5a"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
             ctx.fillText(fvgLabel, 6, fvgLy + 0.5);
             ctx.restore();
           }
         }
-        // Fixed Profile Mingguan: putih/oranye, putus-putus panjang — jelas
-        // beda dari level sesi (cyan/emas/abu, putus-putus pendek). Label di
-        // chart cukup nama pendek; harga lengkapnya ada di Level Kunci.
+        // Fixed Profile Mingguan: POC-M emas (aksen), VAH-M/VAL-M biru-abu
+        // kalem, putus-putus panjang — beda dari level sesi (putus-putus
+        // pendek). Label di chart cukup nama pendek; harga lengkapnya ada
+        // di Level Kunci.
         if(settings.fixedProfile && state.weeklyProfile){
           var wp = state.weeklyProfile;
-          levelLine(wp.vah, "#ff9f1c", "VAH-M", [14,6], 1.5);
-          levelLine(wp.val, "#ff9f1c", "VAL-M", [14,6], 1.5);
-          levelLine(wp.poc, "#ffffff", "POC-M", [14,6], 2);
+          levelLine(wp.vah, "#6ea0b4", "VAH-M", [14,6], 1.2);
+          levelLine(wp.val, "#6ea0b4", "VAL-M", [14,6], 1.2);
+          levelLine(wp.poc, "#c9a86a", "POC-M", [14,6], 1.8);
         }
 
         // candles
         for(i=0;i<list.length;i++){
           var c = list[i], x = i*slot + slot/2;
           var up = c.c >= c.o;
-          var col = up ? "#00ff9d" : "#b26bff";
+          var col = up ? "#4fe38a" : "#b79cff";
           ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.2;
           ctx.beginPath(); ctx.moveTo(x, Y(c.h)); ctx.lineTo(x, Y(c.l)); ctx.stroke();
           var yO = Y(c.o), yC = Y(c.c);
           var top = Math.min(yO, yC), hgt = Math.max(1.4, Math.abs(yC-yO));
           if(up){ ctx.fillRect(x-bodyW/2, top, bodyW, hgt); }
           else{
-            ctx.fillStyle = "#7a2fd0";
+            ctx.fillStyle = "#8a6fd6";
             ctx.fillRect(x-bodyW/2, top, bodyW, hgt);
-            ctx.strokeStyle = "#b26bff";
+            ctx.strokeStyle = "#b79cff";
             ctx.strokeRect(x-bodyW/2, top, bodyW, hgt);
           }
         }
@@ -1317,7 +1382,8 @@
         // Fixed Profile Mingguan: bar histogram volume per bin harga,
         // nempel di tepi kanan area chart dan memanjang ke kiri. Panjang
         // bar sebanding volume bin (maks ~18% lebar chart), value area
-        // biru-cyan, di luar value area abu, bin POC emas paling menonjol.
+        // biru-abu kalem, di luar value area nyaris tak terlihat, bin POC
+        // emas kalem paling menonjol.
         // Semi-transparan di atas candle supaya candle tetap terbaca, dan
         // mengikuti skala harga yang sama jadi ikut zoom/pan.
         if(settings.fixedProfile && state.weeklyProfile && state.weeklyProfile.bins){
@@ -1338,10 +1404,10 @@
               var barH = Math.max(1, binH * 0.82);
               var barLen = Math.max(2, binVol / wpr.maxBin * maxBarLen);
               ctx.fillStyle = bi === wpr.pocIdx
-                ? "rgba(245,197,66,.92)"
+                ? "rgba(201,168,106,.8)"
                 : (bi >= wpr.vaLoIdx && bi <= wpr.vaHiIdx)
-                  ? "rgba(0,190,230,.40)"
-                  : "rgba(139,150,165,.34)";
+                  ? "rgba(110,160,180,.32)"
+                  : "rgba(140,140,150,.14)";
               ctx.fillRect(plotW - barLen, barTop + (binH - barH) / 2, barLen, barH);
             }
             ctx.restore();
@@ -1353,12 +1419,12 @@
         if(last >= lo && last <= hi){
           var yl = Y(last);
           ctx.save();
-          ctx.strokeStyle = "rgba(233,237,242,.4)"; ctx.setLineDash([3,4]); ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(242,242,244,.45)"; ctx.setLineDash([3,4]); ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(0, yl); ctx.lineTo(plotW, yl); ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = "#e9edf2";
+          ctx.fillStyle = "#26262c";
           ctx.fillRect(plotW+1, yl-10, AXIS_W-2, 20);
-          ctx.fillStyle = "#0a0d11";
+          ctx.fillStyle = "#f2f2f4";
           ctx.font = "700 11.5px " + '"IBM Plex Mono", monospace';
           ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText(fmtPx(last), plotW + AXIS_W/2, yl+0.5);
@@ -1366,7 +1432,7 @@
         }
         // right axis scale (4 ticks)
         ctx.font = "10.5px " + '"IBM Plex Mono", monospace';
-        ctx.fillStyle = "#5d6875"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#6a6a72"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         for(var g=0; g<=4; g++){
           var pv = lo + (hi-lo)*g/4;
           ctx.fillText(fmtPx(pv), plotW + AXIS_W/2, Y(pv));
@@ -1380,9 +1446,9 @@
           var y2 = Math.max(13, Y(c2.h) - 15);
           ctx.save();
           ctx.beginPath(); ctx.arc(x2, y2, 8.5, 0, Math.PI*2);
-          ctx.fillStyle = "rgba(0,0,0,.85)"; ctx.fill();
-          ctx.strokeStyle = "#f5c542"; ctx.lineWidth = 1.4; ctx.stroke();
-          ctx.fillStyle = "#f5c542"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgba(13,13,15,.85)"; ctx.fill();
+          ctx.strokeStyle = "#c9a86a"; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = "#c9a86a"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText(String(n+1), x2, y2+0.5);
           ctx.restore();
         });
@@ -1391,7 +1457,7 @@
         if(state.hover >= 0 && state.hover < list.length){
           var hx = state.hover*slot + slot/2;
           ctx.save();
-          ctx.strokeStyle = "rgba(233,237,242,.35)"; ctx.setLineDash([4,4]); ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(232,232,236,.3)"; ctx.setLineDash([4,4]); ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(hx, PAD_T); ctx.lineTo(hx, PAD_T+plotH); ctx.stroke();
           ctx.restore();
         }
