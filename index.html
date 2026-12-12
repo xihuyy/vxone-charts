@@ -187,6 +187,8 @@
       .swatch.c-org{color:var(--orange)}
       .swatch.c-week{color:var(--gold)} .swatch.c-week-va{color:var(--cyan)}
       .swatch.c-sess{color:#7a8caa;border-top-style:solid;border-top-width:5px;opacity:.55}
+      .swatch.c-snr-r{color:#c08552;border-top-style:solid;border-top-width:5px;opacity:.7}
+      .swatch.c-snr-s{color:#5f9ea0;border-top-style:solid;border-top-width:5px;opacity:.7}
       .cdot{width:15px;height:15px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);
         font-family:var(--mono);font-size:9.5px;font-weight:600;display:inline-grid;place-items:center;flex:none}
 
@@ -377,6 +379,11 @@
             <span class="set-switch" aria-hidden="true"></span><span class="set-state">ON</span>
           </label>
           <label class="set-row">
+            <span class="set-text"><span class="set-name">SNR (Support / Resistance)</span><span class="set-desc">Maksimal 3 zona terkuat dari swing high/low di chart — visual saja, bukan filter sinyal</span></span>
+            <input class="set-input" type="checkbox" data-setting="snr" checked />
+            <span class="set-switch" aria-hidden="true"></span><span class="set-state">ON</span>
+          </label>
+          <label class="set-row">
             <span class="set-text"><span class="set-name">Tape Transaksi</span><span class="set-desc">Panel Transaksi Terakhir (tape trade live)</span></span>
             <input class="set-input" type="checkbox" data-setting="tape" checked />
             <span class="set-switch" aria-hidden="true"></span><span class="set-state">ON</span>
@@ -427,6 +434,8 @@
             <span data-legend="fvg"><i class="swatch c-org"></i>FVG</span>
             <span data-legend="clusters"><i class="cdot">1</i>Klaster volume besar</span>
             <span data-legend="sessions"><i class="swatch c-sess"></i>Sesi Asia · London · New York (WIB)</span>
+            <span data-legend="snr"><i class="swatch c-snr-r"></i>Resistance (SNR)</span>
+            <span data-legend="snr"><i class="swatch c-snr-s"></i>Support (SNR)</span>
           </div>
         </section>
 
@@ -513,7 +522,7 @@
 
       /* ================= pengaturan fitur (on/off) ================= */
       var SETTINGS_KEY = "vxone-charts-toggles-v1";
-      var DEFAULT_SETTINGS = { walls:true, levels:true, fixedProfile:true, fvg:true, clusters:true, gex:true, orderbook:true, tape:true, sessions:true };
+      var DEFAULT_SETTINGS = { walls:true, levels:true, fixedProfile:true, fvg:true, clusters:true, gex:true, orderbook:true, tape:true, sessions:true, snr:true };
       var settings = (function(){
         var out = {};
         Object.keys(DEFAULT_SETTINGS).forEach(function(k){ out[k] = DEFAULT_SETTINGS[k]; });
@@ -1153,6 +1162,87 @@
         list.forEach(function(c, i){ if(c.v >= med*2) out.push(i); });
         return out.slice(-14);
       }
+      /* ================= SNR (support/resistance) =================
+         Zona dari swing high/low fractal 2-2 pada candle tertutup,
+         diklaster dalam 0,15%, sentuhan dihitung dari jumlah swing di
+         klaster. Ditampilkan MAKSIMAL 3 zona total (terkuat menurut
+         sentuhan, seri -> yang lebih dekat harga). Visual saja untuk
+         konteks/konten, BUKAN filter sinyal. */
+      /* SNR-LOGIC-START */
+      function computeSnrZones(candles, price){
+        var cs = [];
+        for(var i=0;i<candles.length;i++)
+          if(candles[i].confirm !== false) cs.push(candles[i]);
+        if(cs.length < 5) return [];
+        if(price == null || !isFinite(price)) price = cs[cs.length-1].c;
+        var swings = [];
+        for(i=2;i<cs.length-2;i++){
+          var h = cs[i].h, l = cs[i].l, isH = true, isL = true;
+          for(var j=i-2;j<=i+2;j++){
+            if(j === i) continue;
+            if(cs[j].h >= h) isH = false;
+            if(cs[j].l <= l) isL = false;
+          }
+          if(isH) swings.push(h);
+          if(isL) swings.push(l);
+        }
+        swings.sort(function(a,b){ return a-b; });
+        var clusters = [];
+        swings.forEach(function(p){
+          var placed = false;
+          for(var k=0;k<clusters.length;k++){
+            var cl = clusters[k];
+            if(Math.abs(p - cl.center) / cl.center <= 0.0015){
+              cl.pts.push(p);
+              var sum = 0;
+              cl.pts.forEach(function(x){ sum += x; });
+              cl.center = sum / cl.pts.length;
+              placed = true; break;
+            }
+          }
+          if(!placed) clusters.push({ center:p, pts:[p] });
+        });
+        var zones = clusters.map(function(cl){
+          return {
+            center: cl.center,
+            lo: Math.min.apply(null, cl.pts),
+            hi: Math.max.apply(null, cl.pts),
+            touches: cl.pts.length
+          };
+        });
+        zones.sort(function(a,b){
+          if(b.touches !== a.touches) return b.touches - a.touches;
+          return Math.abs(a.center-price) - Math.abs(b.center-price);
+        });
+        var picked = [];
+        for(i=0;i<zones.length && picked.length < 3;i++){
+          var z = zones[i], tooClose = false;
+          for(j=0;j<picked.length;j++)
+            if(Math.abs(z.center - picked[j].center) / price < 0.003) tooClose = true;
+          if(!tooClose) picked.push(z);
+        }
+        picked.sort(function(a,b){ return b.center - a.center; });
+        return picked;
+      }
+      /* SNR-LOGIC-END */
+      var snrCache = { key:"", zones:[] };
+      function snrZones(){
+        var cs = state.candles;
+        var lastClosed = null, closedCount = 0;
+        for(var i=cs.length-1;i>=0;i--){
+          if(cs[i].confirm !== false){ closedCount++; if(!lastClosed) lastClosed = cs[i]; }
+        }
+        if(!lastClosed) return [];
+        // hitung ulang hanya saat candle tertutup berubah (pair/TF/candle
+        // baru tutup); tick harga biasa memakai cache
+        var key = state.pair + "|" + state.tf + "|" + lastClosed.t + "|" + closedCount;
+        if(key !== snrCache.key){
+          var price = state.lastPrice != null ? state.lastPrice : lastClosed.c;
+          snrCache = { key:key, zones:computeSnrZones(cs, price) };
+        }
+        return snrCache.zones;
+      }
+
       function draw(){
         if(!CW || !CH) return;
         ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -1236,6 +1326,41 @@
               ctx.fillStyle = "rgba(150,150,158,.8)";
               ctx.fillText(bd.sess.hours, x0+10, PAD_T+22);
             }
+          });
+          ctx.restore();
+        }
+
+        // Zona SNR: band horizontal selebar chart di atas band sesi,
+        // di bawah candle. Resistance terracotta kalem, support teal
+        // kalem, alpha naik sesuai jumlah sentuhan; 1 sentuhan = lemah
+        // (garis tengah putus-putus). Maksimal 3 zona total.
+        var snrList = settings.snr ? snrZones() : [];
+        var snrPrice = state.lastPrice != null ? state.lastPrice : list[list.length-1].c;
+        if(snrList.length){
+          ctx.save();
+          snrList.forEach(function(z){
+            var zLo = Math.min(z.lo, z.center*0.9993);
+            var zHi = Math.max(z.hi, z.center*1.0007);
+            if(zHi < lo || zLo > hi) return;
+            var rgb = z.center > snrPrice ? "192,133,82" : "95,158,160";
+            var yTop = Math.max(PAD_T, Y(zHi));
+            var yBot = Math.min(PAD_T + plotH, Y(zLo));
+            if(yBot - yTop < 2){ var yMid0 = (yTop+yBot)/2; yTop = yMid0-1; yBot = yMid0+1; }
+            var alpha = Math.min(0.05 + 0.035*z.touches, 0.20);
+            ctx.fillStyle = "rgba(" + rgb + "," + alpha + ")";
+            ctx.fillRect(0, yTop, plotW, yBot - yTop);
+            ctx.strokeStyle = "rgba(" + rgb + ",.30)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, yTop+0.5); ctx.lineTo(plotW, yTop+0.5);
+            ctx.moveTo(0, yBot-0.5); ctx.lineTo(plotW, yBot-0.5);
+            ctx.stroke();
+            ctx.strokeStyle = "rgba(" + rgb + ",.55)";
+            ctx.setLineDash(z.touches === 1 ? [5,3] : []);
+            ctx.beginPath();
+            ctx.moveTo(0, Y(z.center)); ctx.lineTo(plotW, Y(z.center));
+            ctx.stroke();
+            ctx.setLineDash([]);
           });
           ctx.restore();
         }
@@ -1412,6 +1537,45 @@
             }
             ctx.restore();
           }
+        }
+
+        // Label SNR di tepi kanan area chart (chip gelap seperti label
+        // level kiri). Pill harga ada di sumbu kanan di luar plotW,
+        // label POC-M di sisi kiri — keduanya tidak bertabrakan.
+        if(snrList.length){
+          ctx.save();
+          ctx.font = "700 10.5px " + '"IBM Plex Mono", monospace';
+          ctx.textAlign = "right"; ctx.textBaseline = "middle";
+          // label SNR di sisi kanan: hanya hindari sesama label SNR dan
+          // pill harga, supaya tetap nempel di zonanya (label level kiri
+          // beda sisi, tidak perlu dihindari)
+          var snrLabelYs = (snrPrice >= lo && snrPrice <= hi) ? [Y(snrPrice)] : [];
+          snrList.forEach(function(z){
+            if(z.center < lo || z.center > hi) return;
+            var isR = z.center > snrPrice;
+            var col = isR ? "#d9a877" : "#8fc3c4";
+            var label = (isR ? "R " : "S ") + fmtPx(z.center) + " · " + z.touches + "x";
+            var ly = Math.max(PAD_T+9, Math.min(PAD_T+plotH-9, Y(z.center)));
+            for(var guard=0; guard<6; guard++){
+              var hit = null;
+              for(var q=0;q<snrLabelYs.length;q++)
+                if(Math.abs(ly - snrLabelYs[q]) < 19) hit = snrLabelYs[q];
+              if(hit === null) break;
+              ly = hit + 19;
+              if(ly > PAD_T+plotH-9){ ly = hit - 19; break; }
+            }
+            snrLabelYs.push(ly);
+            var tw = ctx.measureText(label).width + 12;
+            ctx.fillStyle = "#0d0d0f";
+            ctx.globalAlpha = .85;
+            ctx.fillRect(plotW - tw, ly - 9, tw, 18);
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = col; ctx.lineWidth = 1;
+            ctx.strokeRect(plotW - tw + 0.5, ly - 8.5, tw - 1, 17);
+            ctx.fillStyle = col;
+            ctx.fillText(label, plotW - 6, ly + 0.5);
+          });
+          ctx.restore();
         }
 
         // last price line + right axis label
